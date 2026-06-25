@@ -1,5 +1,3 @@
-const TOKEN_KEY = "sahayaAdminToken";
-
 let selectedApplication = null;
 let pendingDecisionStatus = "APPROVED";
 
@@ -35,7 +33,7 @@ function init() {
         });
     });
 
-    if (token()) {
+    if (SahayaApi.token()) {
         showWorkspace();
         refreshAll();
     }
@@ -45,11 +43,11 @@ async function submitLogin(event) {
     event.preventDefault();
     const form = new FormData(els.loginForm);
     try {
-        const session = await publicRequest("/api/auth/admin/login", "POST", {
+        const session = await SahayaApi.public.login({
             username: text(form, "username"),
             password: text(form, "password")
         });
-        localStorage.setItem(TOKEN_KEY, session.token);
+        SahayaApi.setToken(session.token);
         showToast(`Welcome, ${session.displayName}.`);
         showWorkspace();
         await refreshAll();
@@ -60,11 +58,11 @@ async function submitLogin(event) {
 
 async function logout() {
     try {
-        await adminRequest("/api/auth/admin/logout", "POST", {});
+        await SahayaApi.admin.logout();
     } catch (error) {
         // Expired sessions are cleared locally below.
     }
-    localStorage.removeItem(TOKEN_KEY);
+    SahayaApi.clearToken();
     selectedApplication = null;
     els.workspacePanel.classList.add("hidden");
     els.loginPanel.classList.remove("hidden");
@@ -83,7 +81,7 @@ async function refreshAll() {
 
 async function loadDashboard() {
     try {
-        const stats = await adminRequest("/api/admin/dashboard");
+        const stats = await SahayaApi.admin.dashboard();
         els.statsGrid.innerHTML = `
             ${stat("Pending", stats.pendingApplications)}
             ${stat("Active loans", stats.activeLoans)}
@@ -96,9 +94,8 @@ async function loadDashboard() {
 
 async function loadApplications() {
     const filter = els.statusFilter.value;
-    const query = filter ? `?status=${filter}` : "";
     try {
-        const applications = await adminRequest(`/api/admin/applications${query}`);
+        const applications = await SahayaApi.admin.applications(filter);
         if (!applications.length) {
             els.applicationList.innerHTML = `<div class="empty-state">No applications found.</div>`;
             return;
@@ -114,7 +111,7 @@ async function loadApplications() {
 
 async function loadLoans() {
     try {
-        const loans = await adminRequest("/api/admin/loans");
+        const loans = await SahayaApi.admin.loans();
         const activeLoans = loans.filter((loan) => loan.status === "ACTIVE");
         const select = els.repaymentForm.elements.loanId;
         select.innerHTML = activeLoans.map((loan) => (
@@ -167,7 +164,7 @@ async function submitDecision(event) {
     }
 
     try {
-        await adminRequest(`/api/admin/applications/${applicationId}/decision`, "PATCH", payload);
+        await SahayaApi.admin.decide(applicationId, payload);
         selectedApplication = null;
         els.decisionForm.classList.add("hidden");
         els.decisionEmpty.classList.remove("hidden");
@@ -189,7 +186,7 @@ async function submitRepayment(event) {
     }
 
     try {
-        await adminRequest(`/api/admin/loans/${loanId}/repayments`, "POST", {
+        await SahayaApi.admin.recordRepayment(loanId, {
             amount: number(form, "amount"),
             note: text(form, "note")
         });
@@ -257,34 +254,6 @@ function riskMeter(application) {
     `;
 }
 
-async function publicRequest(path, method = "GET", body = null) {
-    return request(path, method, body, false);
-}
-
-async function adminRequest(path, method = "GET", body = null) {
-    return request(path, method, body, true);
-}
-
-async function request(path, method, body, authenticated) {
-    const headers = { "Content-Type": "application/json" };
-    if (authenticated) {
-        headers.Authorization = `Bearer ${token()}`;
-    }
-    const options = { method, headers };
-    if (body !== null) {
-        options.body = JSON.stringify(body);
-    }
-    const response = await fetch(path, options);
-    const contentType = response.headers.get("content-type") || "";
-    const result = contentType.includes("application/json") ? await response.json() : await response.text();
-    if (!response.ok) {
-        const error = new Error(result.message || result || `Request failed with ${response.status}`);
-        error.status = response.status;
-        throw error;
-    }
-    return result;
-}
-
 function handleAdminError(error) {
     if (error.status === 401) {
         showToast("Please login again.");
@@ -292,10 +261,6 @@ function handleAdminError(error) {
         return;
     }
     showToast(error.message);
-}
-
-function token() {
-    return localStorage.getItem(TOKEN_KEY);
 }
 
 function stat(label, value) {

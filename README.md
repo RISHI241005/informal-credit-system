@@ -119,6 +119,13 @@ The risk score is decision support only. A human admin should make the final len
 
 ## Public API
 
+The browser UI talks to the backend only through the REST API. By default it uses same-origin paths such as `/api/applications`.
+If you host the HTML separately from the Spring Boot API, add this tag before `/api.js` in each page:
+
+```html
+<meta name="api-base-url" content="http://localhost:8080">
+```
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Health check |
