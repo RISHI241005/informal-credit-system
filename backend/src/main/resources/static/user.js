@@ -27,26 +27,12 @@ async function submitApplication(event) {
     };
 
     try {
-        const created = await request("/api/applications", "POST", payload);
+        const created = await SahayaApi.public.submitApplication(payload);
         els.form.reset();
         showToast(`Application #${created.id} submitted. The office will review it soon.`);
     } catch (error) {
         showToast(error.message);
     }
-}
-
-async function request(path, method, body) {
-    const response = await fetch(path, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    });
-    const contentType = response.headers.get("content-type") || "";
-    const result = contentType.includes("application/json") ? await response.json() : await response.text();
-    if (!response.ok) {
-        throw new Error(result.message || result || `Request failed with ${response.status}`);
-    }
-    return result;
 }
 
 function text(form, name) {
