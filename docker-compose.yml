@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: informal-credit-mysql
+    environment:
+      MYSQL_DATABASE: informal_credit
+      MYSQL_USER: root
+      MYSQL_PASSWORD: credit_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - credit_mysql_data:/var/lib/mysql
+
+  app:
+    build:
+      context: ./backend
+    container_name: informal-credit-app
+    environment:
+      DB_URL: jdbc:mysql://host.docker.internal:3306/informal_credit?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: Rishi@042405
+      DEFAULT_INTEREST_RATE_PERCENT: 10.0
+      DEFAULT_TERM_MONTHS: 6
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: Admin@12345
+    ports:
+      - "8080:8080"
+
+volumes:
+  credit_mysql_data:

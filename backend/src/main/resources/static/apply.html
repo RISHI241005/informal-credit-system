@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apply - Sahaya Micro Lending</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Borrower portal</p>
+        <h1>Loan Application</h1>
+    </div>
+    <nav class="nav-actions">
+        <a href="/">Home</a>
+        <a href="/rules.html">Rules</a>
+        <a href="/admin.html">Admin</a>
+    </nav>
+</header>
+
+<main class="apply-page">
+    <section class="intake-panel full-form">
+        <div class="section-heading">
+            <p class="eyebrow">Application details</p>
+            <h2>Tell us about your loan request</h2>
+        </div>
+
+        <form id="applicationForm" class="form-grid">
+            <label>
+                Full name
+                <input name="applicantName" required maxlength="120" autocomplete="name">
+            </label>
+            <label>
+                Phone
+                <input name="phone" required maxlength="30" autocomplete="tel">
+            </label>
+            <label>
+                National ID
+                <input name="nationalId" maxlength="80">
+            </label>
+            <label>
+                Livelihood
+                <input name="livelihoodType" maxlength="120" placeholder="Shop, daily wage, farming">
+            </label>
+            <label>
+                Monthly income
+                <input name="monthlyIncome" type="number" min="1" step="0.01" required>
+            </label>
+            <label>
+                Monthly expenses
+                <input name="monthlyExpenses" type="number" min="0" step="0.01" required>
+            </label>
+            <label>
+                Requested amount
+                <input name="requestedAmount" type="number" min="100" step="0.01" required>
+            </label>
+            <label>
+                Months at residence
+                <input name="residenceStabilityMonths" type="number" min="0" step="1" required>
+            </label>
+            <label class="wide">
+                Purpose
+                <textarea name="purpose" required maxlength="500" rows="3" placeholder="Explain exactly why you need this loan and how it will help."></textarea>
+            </label>
+            <label>
+                Reference name
+                <input name="referenceName" maxlength="120">
+            </label>
+            <label>
+                Reference phone
+                <input name="referencePhone" maxlength="30">
+            </label>
+            <label>
+                Guarantor name
+                <input name="guarantorName" maxlength="120">
+            </label>
+            <label>
+                Guarantor phone
+                <input name="guarantorPhone" maxlength="30">
+            </label>
+
+            <div class="choice-row wide">
+                <label class="check">
+                    <input name="hasBankAccount" type="checkbox">
+                    <span>Has bank account</span>
+                </label>
+                <label class="check">
+                    <input name="rulesAccepted" type="checkbox" required>
+                    <span>I read the loan rules</span>
+                </label>
+                <label class="check">
+                    <input name="consentToDataUse" type="checkbox" required>
+                    <span>I consent to data verification and storage</span>
+                </label>
+            </div>
+
+            <button class="primary-action wide" type="submit">Submit application</button>
+        </form>
+    </section>
+
+    <aside class="service-panel compact-panel">
+        <p class="eyebrow">After submission</p>
+        <h2>What happens next</h2>
+        <ul class="clean-list">
+            <li>Your request receives an informal risk score.</li>
+            <li>An admin reviews repayment capacity and submitted trust signals.</li>
+            <li>If approved, a loan record is created in MySQL.</li>
+            <li>Repayments are recorded by the admin team.</li>
+        </ul>
+    </aside>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/user.js"></script>
+</body>
+</html>

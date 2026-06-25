@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Portal - Sahaya Micro Lending</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <p class="eyebrow">Admin portal</p>
+        <h1>Loan Officer Workspace</h1>
+    </div>
+    <nav class="nav-actions">
+        <a href="/">Home</a>
+        <a href="/rules.html">Rules</a>
+        <button id="logoutButton" class="link-button hidden" type="button">Logout</button>
+    </nav>
+</header>
+
+<main class="admin-page">
+    <section id="loginPanel" class="service-panel login-panel">
+        <div class="section-heading">
+            <p class="eyebrow">Secure access</p>
+            <h2>Admin login</h2>
+        </div>
+        <form id="loginForm" class="decision-form">
+            <label>
+                Username
+                <input name="username" required autocomplete="username" value="admin">
+            </label>
+            <label>
+                Password
+                <input name="password" type="password" required autocomplete="current-password">
+            </label>
+            <button class="primary-action" type="submit">Login</button>
+        </form>
+        <p class="hint">Default first login: admin / Admin@12345. Change it before production.</p>
+    </section>
+
+    <section id="workspacePanel" class="workspace hidden">
+        <div class="section-heading">
+            <p class="eyebrow">Operations</p>
+            <h2>Applications, risk review, and repayments</h2>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat"><span>Pending</span><strong>0</strong></div>
+            <div class="stat"><span>Active loans</span><strong>0</strong></div>
+            <div class="stat"><span>Collected</span><strong>0.00</strong></div>
+        </div>
+
+        <div class="toolbar">
+            <select id="statusFilter" aria-label="Application status filter">
+                <option value="">All applications</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="CLOSED">Closed</option>
+            </select>
+            <button id="refreshButton" type="button">Refresh</button>
+        </div>
+
+        <div class="split-view">
+            <div class="list-panel">
+                <h3>Applications</h3>
+                <div id="applicationList" class="record-list"></div>
+            </div>
+
+            <div class="detail-panel">
+                <h3>Decision</h3>
+                <div id="decisionEmpty" class="empty-state">Select a pending application.</div>
+                <form id="decisionForm" class="decision-form hidden">
+                    <input type="hidden" name="applicationId">
+                    <div id="riskMeter" class="risk-meter"></div>
+                    <label>
+                        Approved amount
+                        <input name="approvedAmount" type="number" min="100" step="0.01">
+                    </label>
+                    <label>
+                        Interest %
+                        <input name="interestRatePercent" type="number" min="0" step="0.01" value="10">
+                    </label>
+                    <label>
+                        Term months
+                        <input name="termMonths" type="number" min="1" max="60" step="1" value="6">
+                    </label>
+                    <label>
+                        Officer note
+                        <textarea name="officerNote" rows="3" maxlength="500"></textarea>
+                    </label>
+                    <div class="action-row">
+                        <button class="approve" data-status="APPROVED" type="submit">Approve</button>
+                        <button class="reject" data-status="REJECTED" type="submit">Reject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="loan-panel">
+            <div class="loan-header">
+                <h3>Loans</h3>
+                <form id="repaymentForm" class="repayment-form">
+                    <select name="loanId" aria-label="Active loan"></select>
+                    <input name="amount" type="number" min="1" step="0.01" placeholder="Payment amount">
+                    <input name="note" maxlength="300" placeholder="Receipt note">
+                    <button type="submit">Record payment</button>
+                </form>
+            </div>
+            <div id="loanList" class="record-list compact"></div>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/admin.js"></script>
+</body>
+</html>
